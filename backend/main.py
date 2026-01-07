@@ -36,3 +36,29 @@ app = FastAPI()
 origins = [
     "http://localhost"
 ]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+memory_db = {"fruits": []}
+
+@app.get(path="/fruits", response_model=Fruits)
+def get_fruits():
+    return Fruits(fruits=memory_db["fruits"])
+
+@app.post(path="/fruits", response_model=Fruit)
+def add_fruit(fruit=Fruit):
+    memory_db["fruits"].append(fruit)
+    return fruit
+
+
+
+if __name__=='__main__':
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+
